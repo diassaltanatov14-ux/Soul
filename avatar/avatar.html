@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id="c" width="1024" height="1024"></canvas><script>
+const S=1024,x=document.getElementById('c').getContext('2d');
+function spark(X,Y,R,rot,col,n=12){x.save();x.translate(X,Y);x.rotate(rot);x.fillStyle=col;for(let i=0;i<n;i++){x.rotate(Math.PI*2/n);const l=R*(i%2?0.74:1);x.beginPath();x.moveTo(-R*0.08,0);x.lineTo(0,-l);x.lineTo(R*0.08,0);x.lineTo(0,R*0.12);x.closePath();x.fill()}x.beginPath();x.arc(0,0,R*0.17,0,7);x.fill();x.restore()}
+window.draw=function(v){
+ const P={orange:{a:'#E8896A',b:'#B9563A',s:'#FBF5EC',glow:'rgba(255,236,214,.55)',ring:'rgba(251,245,236,'},
+          dark:{a:'#2A2926',b:'#0F0F0E',s:'#E07A57',glow:'rgba(224,122,87,.55)',ring:'rgba(224,122,87,'},
+          cream:{a:'#FBF6EE',b:'#EADFCD',s:'#D97757',glow:'rgba(217,119,87,.30)',ring:'rgba(217,119,87,'}}[v];
+ const g=x.createRadialGradient(S*.4,S*.35,50,S/2,S/2,S*.75);g.addColorStop(0,P.a);g.addColorStop(1,P.b);x.fillStyle=g;x.fillRect(0,0,S,S);
+ // concentric rings
+ for(let i=1;i<=4;i++){x.strokeStyle=P.ring+(0.22-i*0.04)+')';x.lineWidth=4;x.beginPath();x.arc(S/2,S/2,180+i*70,0,7);x.stroke()}
+ // orbit dots
+ for(let i=0;i<8;i++){const a=i*Math.PI/4+0.3,r=320;x.fillStyle=P.ring+(i%2?.5:.8)+')';x.beginPath();x.arc(S/2+Math.cos(a)*r,S/2+Math.sin(a)*r,i%2?7:11,0,7);x.fill()}
+ // glow
+ const gl=x.createRadialGradient(S/2,S/2,0,S/2,S/2,300);gl.addColorStop(0,P.glow);gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(0,0,S,S);
+ x.shadowColor='rgba(120,50,30,.25)';x.shadowBlur=(v==='cream'?30:0);spark(S/2,S/2,250,0.13,P.s);x.shadowBlur=0;
+};
+</script></body></html>
