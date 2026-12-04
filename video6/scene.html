@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><style>
+@font-face{font-family:IX;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Black.otf)}
+@font-face{font-family:IB;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Bold.otf)}
+@font-face{font-family:IM;src:url(file:///usr/share/fonts/opentype/inter/Inter-Medium.otf)}
+body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,x=document.getElementById('c').getContext('2d');
+const OFF=0,DUR=17;
+const O='#D97757',C='#F5F0E8',D='#141413',G='#262624',GR='#8d897f';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const eo=t=>1-Math.pow(1-cl(t),3);
+const back=t=>{t=cl(t);const s=1.70158;return 1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2)};
+const pr=(t,a,d)=>cl((t-a)/d);
+function T(s,X,Y,f,sz,col,al='center',a=1){x.save();x.globalAlpha*=a;x.font=`${sz}px ${f}`;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y);x.restore()}
+function pop(s,X,Y,f,sz,col,t0,t,al='center'){const p=eo(pr(t,t0,.4));if(p<=0)return;x.save();x.translate(0,(1-p)*50);T(s,X,Y,f,sz,col,al,p);x.restore()}
+function rr(X,Y,w,h,r,col){x.beginPath();x.roundRect(X,Y,w,h,r);if(col){x.fillStyle=col;x.fill()}}
+function spark(X,Y,R,rot,col,n=12){x.save();x.translate(X,Y);x.rotate(rot);x.fillStyle=col;for(let i=0;i<n;i++){x.rotate(Math.PI*2/n);const l=R*(i%2?.74:1);x.beginPath();x.moveTo(-R*.08,0);x.lineTo(0,-l);x.lineTo(R*.08,0);x.lineTo(0,R*.12);x.closePath();x.fill()}x.beginPath();x.arc(0,0,R*.17,0,7);x.fill();x.restore()}
+function bg(a,b){const g=x.createRadialGradient(W*.3,H*.3,50,W/2,H/2,W*.7);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H)}
+function scaleAt(X,Y,s,fn){x.save();x.translate(X,Y);x.scale(s,s);fn();x.restore()}
+// phone drawing, screen callback in local coords (w 300,h 600)
+function phone(X,Y,s,screen){scaleAt(X,Y,s,()=>{rr(-170,-330,340,660,50,'#2b2a27');x.strokeStyle='#45433f';x.lineWidth=6;x.stroke();rr(-150,-305,300,610,36,C);x.save();x.beginPath();x.roundRect(-150,-305,300,610,36);x.clip();screen&&screen();x.restore();rr(-40,-292,80,16,8,'#2b2a27')})}
+function laptop(X,Y,s){scaleAt(X,Y,s,()=>{rr(-300,-200,600,380,24,'#3a3936');rr(-275,-178,550,335,10,'#55534e');x.fillStyle='#4a4844';x.beginPath();x.moveTo(-360,185);x.lineTo(360,185);x.lineTo(330,215);x.lineTo(-330,215);x.closePath();x.fill()})}
+
+function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src})}
+let PROF;const V={};
+const SC=[[0,2.6,s1],[2.6,6.4,s2],[6.4,9,s3],[9,13.6,s4],[13.6,99,s5]];
+const CX=90,CY=420,CS=900/1170; // profile card placement
+function card(){rr(CX-14,CY-14,928,PROF.height*CS+28,40,'#2b2a27');x.save();x.beginPath();x.roundRect(CX,CY,900,PROF.height*CS,28);x.clip();x.drawImage(PROF,CX,CY,900,PROF.height*CS);x.restore()}
+function s1(t,lt){bg('#2c2b28',D);
+ pop('Бұл арнаны',W/2,140,'IX',90,C,0,lt);pop('жаңа аштым',W/2,245,'IX',90,O,.3,lt);
+ const p=eo(pr(lt,.4,.6));x.save();x.globalAlpha=p;x.translate(0,(1-p)*80);card();x.restore();}
+function s2(t,lt){bg('#2c2b28',D);
+ // zoom into followers
+ const fx=CX+694*CS,fy=CY+605*CS;const z=1+1.3*eo(pr(lt,0,.8));
+ x.save();x.translate(W/2,700);x.scale(z,z);x.translate(-fx,-fy);card();
+ const r=eo(pr(lt,.7,.4));x.strokeStyle=O;x.lineWidth=8/z;x.beginPath();x.ellipse(fx+20,fy+20,150*r,75*r,0,0,7);x.stroke();x.restore();
+ // big counter
+ const c=Math.round(483*eo(pr(lt,1.1,1.6)));const q=back(pr(lt,1,.4));
+ if(q>0)scaleAt(W/2,1330,q,()=>{rr(-420,-200,840,400,60,O);T(String(c),0,-50,'IX',200,D);T('жазылушы',0,110,'IX',72,C)});
+ const b=back(pr(lt,2.3,.4));if(b>0)scaleAt(W/2,1660,b,()=>{x.rotate(-.04);rr(-300,-75,600,150,75,C);T('1,5 күнде!',0,4,'IX',84,D)});}
+function s3(t,lt){bg('#E8896A','#B9563A');
+ pop('Қаралым',W/2,520,'IX',90,C,0,lt);
+ const c=(37.9*eo(pr(lt,.2,1.4))).toFixed(1).replace('.',',');const q=back(pr(lt,.1,.4));
+ scaleAt(W/2,800,q,()=>{T(c+' мың',0,0,'IX',190,D)});
+ // rising arrow
+ const a=eo(pr(lt,.6,.8));x.strokeStyle=C;x.lineWidth=22;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(260,1300);x.lineTo(260+180*a,1300-150*a);x.lineTo(260+300*a,1300-100*a);x.lineTo(260+560*a,1300-380*a);x.stroke();
+ pop('Инстаграм статистикасы',W/2,1480,'IB',50,'#3b2a22',.8,lt);}
+function vid(key,X,Y,w,h,lt,t0,label){const p=back(pr(lt,t0,.4));if(p<=0)return;scaleAt(X,Y,p,()=>{rr(-w/2-10,-h/2-10,w+20,h+20,24,'#3a3936');const k=Math.floor((lt-t0)*8)%10;x.save();x.beginPath();x.roundRect(-w/2,-h/2,w,h,16);x.clip();x.drawImage(V[key][k<0?0:k],-w/2,-h/2,w,h);x.restore();
+  rr(-w/2,h/2+18,w,60,30,D);T(label,0,h/2+49,'IB',34,C)})}
+function s4(t,lt){bg('#2c2b28',D);
+ pop('Біз жасаған видеолар',W/2,130,'IX',76,C,0,lt);pop('Claude-пен',W/2,220,'IX',76,O,.2,lt);
+ vid('v1',W/2,620,300,533,lt,.3,'Claude туралы');
+ const g=[['v2','Телефонмен-ақ'],['v3','Сайт, ойын'],['v4','Видео түрлері'],['v5','Дәлел']];
+ g.forEach((s,i)=>vid(s[0],290+(i%2)*500,1110+Math.floor(i/2)*400,440,248,lt,.8+i*.35,s[1]));}
+function s5(t,lt){bg('#E8896A','#B9563A');
+ for(let i=0;i<5;i++){const r=(lt*260+i*260)%1300;x.strokeStyle='rgba(245,240,232,'+(0.35*(1-r/1300))+')';x.lineWidth=6;x.beginPath();x.arc(W/2,560,r,0,7);x.stroke()}
+ spark(W/2,560,170*back(pr(lt,0,.5)),lt*.6,C);
+ pop('Сен де',W/2,900,'IX',110,D,.2,lt);pop('жасай аласың',W/2,1030,'IX',110,C,.4,lt);
+ const b=back(pr(lt,1,.5));if(b>0)scaleAt(W/2,1260,b,()=>{rr(-360,-85,720,170,85,D);T('Курсқа жазыл',0,4,'IX',76,C)});}
+window.render=function(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;let si=SC.findIndex(s=>t<s[1]);if(si<0)si=SC.length-1;const s=SC[si];s[2](t,t-s[0]);
+ const since=t-s[0];if(si>0&&since<.15){x.fillStyle='rgba(255,255,255,'+(0.45*(1-since/.15))+')';x.fillRect(0,0,W,H)}
+ if(t<.3){x.fillStyle='rgba(0,0,0,'+(1-t/.3)+')';x.fillRect(0,0,W,H)}
+ if(t>DUR-.6){x.fillStyle='rgba(0,0,0,'+cl((t-(DUR-.6))/.6)+')';x.fillRect(0,0,W,H)}};
+window.DUR=DUR;
+window.ready=Promise.all([...['IX','IB','IM'].map(f=>document.fonts.load(`40px ${f}`,'ӘәҒғҚқҢңӨөҰұҮүІі')),load('assets/profile.png').then(i=>PROF=i),
+ ...['v1','v2','v3','v4','v5'].flatMap(k=>{V[k]=[];return Array.from({length:10},(_,i)=>load(`assets/${k}_${i}.jpg`).then(im=>V[k][i]=im))})]).then(()=>{render(0);return true});
+</script></body></html>
