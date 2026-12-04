@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><style>
+@font-face{font-family:IX;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Black.otf)}
+@font-face{font-family:IB;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Bold.otf)}
+@font-face{font-family:IM;src:url(file:///usr/share/fonts/opentype/inter/Inter-Medium.otf)}
+body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W=1920,H=1080,x=document.getElementById('c').getContext('2d');
+const OFF=0.5,DUR=OFF+16.56+2.2;
+const O='#D97757',C='#F5F0E8',D='#141413',G='#262624',GR='#8d897f';
+const WORDS=[["Claude", 0, 0.24], ["қандай", 0.32, 0.56], ["видео", 0.61, 0.84], ["жасай", 0.86, 1.12], ["алады?", 1.16, 1.52], ["Жарнама", 1.56, 1.92], ["роликтерін.", 1.96, 2.64], ["Қадам-қадаммен", 2.72, 3.36], ["сабақтарды.", 3.4, 4.16], ["Инфографика", 4.21, 4.88], ["мен", 4.92, 5.04], ["анимацияны.", 5.08, 5.92], ["Чат-демо", 5.96, 6.48], ["мен", 6.52, 6.64], ["субтитрлерді.", 6.7, 7.68], ["Сен", 7.72, 7.84], ["тек", 7.9, 8.08], ["идеяңды", 8.14, 8.53], ["айтасың", 8.55, 8.96], ["—", 9, 9.04], ["Claude", 9.08, 9.28], ["сценарий", 9.36, 9.76], ["жазып,", 9.8, 10.08], ["анимацияны", 10.12, 10.64], ["өзі", 10.72, 10.88], ["жасайды.", 10.92, 11.44], ["Тіпті", 11.48, 11.76], ["осы", 11.84, 12], ["видеоның", 12.05, 12.44], ["анимациясын", 12.46, 13.04], ["да", 13.09, 13.2], ["Claude", 13.24, 13.52], ["жасады!", 13.56, 14.08], ["Арнаға", 14.11, 14.48], ["жазыл,", 14.52, 14.88], ["қалай", 14.96, 15.12], ["жасайтынын", 15.16, 15.64], ["үйретеміз!", 15.68, 16.56]];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const eo=t=>1-Math.pow(1-cl(t),3);
+const back=t=>{t=cl(t);const s=1.70158;return 1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2)};
+const pr=(t,a,d)=>cl((t-a)/d);
+function T(s,X,Y,f,sz,col,al='center',a=1){x.save();x.globalAlpha*=a;x.font=`${sz}px ${f}`;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y);x.restore()}
+function pop(s,X,Y,f,sz,col,t0,t,al='center'){const p=eo(pr(t,t0,.4));if(p<=0)return;x.save();x.translate(0,(1-p)*50);T(s,X,Y,f,sz,col,al,p);x.restore()}
+function rr(X,Y,w,h,r,col){x.beginPath();x.roundRect(X,Y,w,h,r);if(col){x.fillStyle=col;x.fill()}}
+function spark(X,Y,R,rot,col,n=12){x.save();x.translate(X,Y);x.rotate(rot);x.fillStyle=col;for(let i=0;i<n;i++){x.rotate(Math.PI*2/n);const l=R*(i%2?.74:1);x.beginPath();x.moveTo(-R*.08,0);x.lineTo(0,-l);x.lineTo(R*.08,0);x.lineTo(0,R*.12);x.closePath();x.fill()}x.beginPath();x.arc(0,0,R*.17,0,7);x.fill();x.restore()}
+function bg(a,b){const g=x.createRadialGradient(W*.3,H*.3,50,W/2,H/2,W*.7);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H)}
+function scaleAt(X,Y,s,fn){x.save();x.translate(X,Y);x.scale(s,s);fn();x.restore()}
+// phone drawing, screen callback in local coords (w 300,h 600)
+function phone(X,Y,s,screen){scaleAt(X,Y,s,()=>{rr(-170,-330,340,660,50,'#2b2a27');x.strokeStyle='#45433f';x.lineWidth=6;x.stroke();rr(-150,-305,300,610,36,C);x.save();x.beginPath();x.roundRect(-150,-305,300,610,36);x.clip();screen&&screen();x.restore();rr(-40,-292,80,16,8,'#2b2a27')})}
+function laptop(X,Y,s){scaleAt(X,Y,s,()=>{rr(-300,-200,600,380,24,'#3a3936');rr(-275,-178,550,335,10,'#55534e');x.fillStyle='#4a4844';x.beginPath();x.moveTo(-360,185);x.lineTo(360,185);x.lineTo(330,215);x.lineTo(-330,215);x.closePath();x.fill()})}
+const SC=[[0,1.54,s1],[1.54,2.68,s2],[2.68,4.19,s3],[4.19,5.94,s4],[5.94,7.7,s5],[7.7,11.46,s6],[11.46,14.09,s7],[14.09,99,s8]];
+// scene boundaries filled from word timings via B(word)
+function s1(t,lt){bg('#2c2b28',D);
+ const p=back(pr(lt,0,.5));scaleAt(W/2,380,p,()=>{rr(-260,-160,520,320,50,O);x.fillStyle=C;x.beginPath();x.moveTo(-50,-80);x.lineTo(80,0);x.lineTo(-50,80);x.closePath();x.fill()});
+ pop('Claude қандай видео',W/2,680,'IX',100,C,.3,lt);pop('жасай алады?',W/2,800,'IX',100,O,.7,lt);}
+function frame(lt,label,num,draw){bg('#2c2b28',D);
+ const p=back(pr(lt,0,.4));scaleAt(1270,450,p*.9,()=>{rr(-560,-320,1120,630,40,'#3a3936');x.save();x.beginPath();x.roundRect(-540,-300,1080,590,28);x.clip();draw();x.restore()});
+ pop(num,140,330,'IX',120,O,0,lt,'left');pop(label[0],140,470,'IX',72,C,.1,lt,'left');if(label[1])pop(label[1],140,560,'IX',72,C,.2,lt,'left');}
+function s2(t,lt){frame(lt,['Жарнама','ролик'],'01',()=>{bg2(O,'#B9563A');for(let i=0;i<4;i++){const r=(lt*200+i*160)%640;x.strokeStyle='rgba(245,240,232,'+(0.4*(1-r/640))+')';x.lineWidth=5;x.beginPath();x.arc(0,-60,r,0,7);x.stroke()}spark(0,-60,110*back(pr(lt,.3,.4)),lt,C);const q=back(pr(lt,.7,.4));scaleAt(0,170,q,()=>{rr(-200,-50,400,100,50,D);T('ЖАЗЫЛ',0,3,'IX',48,C)})});}
+function bg2(a,b){const g=x.createLinearGradient(0,-300,0,300);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(-540,-300,1080,600)}
+function s3(t,lt){frame(lt,['Сабақ','қадам-қадам'],'02',()=>{bg2('#FBF6EE','#EADFCD');['Тіркел','Сұрақ жаз','Нәтиже ал'].forEach((s,i)=>{const p=back(pr(lt,.2+i*.3,.35));if(p<=0)return;scaleAt(-330+i*330,0,p,()=>{rr(-140,-120,280,240,36,i===2?O:D);T(String(i+1),0,-45,'IX',80,i===2?D:O);T(s,0,55,'IB',38,i===2?D:C)})})});}
+function s4(t,lt){frame(lt,['Инфографика','анимация'],'03',()=>{bg2('#2c2b28','#1b1b1a');const h=[120,200,160,300,380];h.forEach((v,i)=>{const p=eo(pr(lt,.2+i*.12,.5));rr(-360+i*160,220-v*p,110,v*p,14,i===4?O:'#6b6a65')});x.strokeStyle=C;x.lineWidth=6;x.beginPath();x.moveTo(-400,222);x.lineTo(400,222);x.stroke();
+  const q=back(pr(lt,.9,.3));scaleAt(335,-230+40,q,()=>{rr(-90,-40,180,80,40,C);T('+300%',0,3,'IX',40,D)})});}
+function s5(t,lt){frame(lt,['Чат-демо','+ субтитр'],'04',()=>{bg2('#FBF6EE','#EADFCD');
+  const p1=eo(pr(lt,.1,.3));if(p1>0){x.globalAlpha=p1;rr(-60,-240,520,90,45,D);T('Сайт жасап берші',200,-194,'IM',38,C);x.globalAlpha=1}
+  const p2=eo(pr(lt,.6,.3));if(p2>0){x.globalAlpha=p2;spark(-450,-60,32,lt*2,O);rr(-400,-110,560,100,45,'#fff');T('Әрине! Қазір жасаймын',-120,-58,'IM',38,D);x.globalAlpha=1}
+  rr(-300,170,600,80,24,'rgba(20,20,19,.8)');x.font='40px IX';x.textAlign='center';x.textBaseline='middle';x.textAlign='left';const a='ӘРИНЕ! ҚАЗІР ',w1=x.measureText(a).width,w2=x.measureText('ЖАСАЙМЫН').width,s0=-(w1+w2)/2;x.fillStyle='#fff';x.fillText(a,s0,212);x.fillStyle='#F2A07F';x.fillText('ЖАСАЙМЫН',s0+w1,212)});}
+function s6(t,lt){bg('#FBF6EE','#EADFCD');
+ const it=[['Идея','сенен',G],['Claude','сценарий + анимация',O],['Видео','дайын!',D]];
+ it.forEach((s,i)=>{const p=back(pr(lt,i*.5,.4));if(p<=0)return;const X=360+i*600;scaleAt(X,420,p,()=>{rr(-230,-150,460,300,50,s[2]);T(s[0],0,-30,'IX',80,i===1?D:C);T(s[1],0,60,'IB',36,i===1?D:'#b9b5ab')});
+  if(i<2){const q=eo(pr(lt,i*.5+.3,.3));x.strokeStyle=O;x.lineWidth=12;x.lineCap='round';x.beginPath();x.moveTo(X+250,420);x.lineTo(X+250+100*q,420);x.stroke()}});
+ pop('Сен тек идеяңды айтасың',W/2,760,'IX',84,D,.6,lt);}
+function s7(t,lt){bg('#2c2b28',D);
+ // recursive frames: this video inside itself
+ for(let i=0;i<5;i++){const s=Math.pow(.72,i)*(1+.04*Math.sin(lt*2));const w=1050*s,h=w*9/16;x.strokeStyle=i%2?O:C;x.lineWidth=8*s;x.strokeRect(W/2-w/2,370-h/2,w,h)}
+ spark(W/2,370,50,lt,O);
+ pop('Осы видеоның анимациясын да',W/2,800,'IX',64,C,.2,lt);pop('Claude жасады!',W/2,890,'IX',72,O,1.6,lt);}
+function s8(t,lt){bg('#E8896A','#B9563A');
+ for(let i=0;i<5;i++){const r=(lt*260+i*260)%1300;x.strokeStyle='rgba(245,240,232,'+(0.35*(1-r/1300))+')';x.lineWidth=6;x.beginPath();x.arc(W/2,320,r,0,7);x.stroke()}
+ spark(W/2,320,150*back(pr(lt,0,.5)),lt*.6,C);
+ const b=back(pr(lt,.2,.5));scaleAt(W/2,590,b,()=>{rr(-330,-80,660,160,80,D);T('Арнаға жазыл',0,4,'IX',76,C)});
+ const z=back(pr(lt,1,.5));if(z>0)scaleAt(W/2,790,z,()=>T('Қалай жасайтынын үйретеміз',0,0,'IX',84,D));}
+function captions(nt){let g=null;for(const gr of GROUPS){if(nt>=WORDS[gr[0]][1]-.05&&nt<=WORDS[gr[gr.length-1]][2]+.25)g=gr}if(!g)return;
+ x.font='58px IX';const parts=g.map(i=>WORDS[i][0].toUpperCase()),sp=x.measureText(' ').width,ws=parts.map(p=>x.measureText(p).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(parts.length-1);
+ let X=W/2-tot/2;const Y=H-80;rr(W/2-tot/2-34,Y-50,tot+68,100,28,'rgba(20,20,19,.75)');
+ g.forEach((wi,k)=>{const w=WORDS[wi];x.font='58px IX';x.textAlign='left';x.textBaseline='middle';x.fillStyle=(nt>=w[1]-.03&&nt<=w[2]+.05)?'#F2A07F':(nt>=w[1]?'#fff':'rgba(255,255,255,.55)');x.fillText(parts[k],X,Y);X+=ws[k]+sp})}
+const GROUPS=[];function build(){x.font='58px IX';const sp=x.measureText(' ').width;let g=[],w=0;WORDS.forEach((wd,i)=>{if(wd[0]==='—')return;const ww=x.measureText(wd[0].toUpperCase()).width;if(g.length&&w+sp+ww>1300){GROUPS.push(g);g=[];w=0}w=g.length?w+sp+ww:ww;g.push(i);if(g.length>=4||/[.,!?]$/.test(wd[0])){GROUPS.push(g);g=[];w=0}});if(g.length)GROUPS.push(g)}
+
+window.render=function(t){const nt=t-OFF;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;
+ let si=SC.findIndex(s=>nt<s[1]);if(si<0)si=SC.length-1;if(nt<0)si=0;const s=SC[si];
+ s[2](nt,si===0?t:nt-s[0]);
+ const since=nt-s[0];if(si>0&&since<.15){x.fillStyle='rgba(255,255,255,'+(0.45*(1-since/.15))+')';x.fillRect(0,0,W,H)}
+ captions(nt);if(t>DUR-.6){x.fillStyle='rgba(0,0,0,'+cl((t-(DUR-.6))/.6)+')';x.fillRect(0,0,W,H)}};
+window.DUR=DUR;
+window.ready=Promise.all(['IX','IB','IM'].map(f=>document.fonts.load(`40px ${f}`,'ӘәҒғҚқҢңӨөҰұҮүІі'))).then(()=>{build();render(0);return true});
+</script></body></html>
