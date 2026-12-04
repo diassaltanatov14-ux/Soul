@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><style>
+@font-face{font-family:IX;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Black.otf)}
+@font-face{font-family:IB;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Bold.otf)}
+@font-face{font-family:IM;src:url(file:///usr/share/fonts/opentype/inter/Inter-Medium.otf)}
+body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W=1920,H=1080,x=document.getElementById('c').getContext('2d');
+const OFF=0.5,DUR=OFF+17.08+2.2;
+const O='#D97757',C='#F5F0E8',D='#141413',G='#262624',GR='#8d897f';
+const WORDS=[["Сайт", 0, 0.24], ["жасағың", 0.28, 0.68], ["келе", 0.7, 0.88], ["ме?", 0.92, 1.2], ["Қосымша", 1.28, 1.68], ["ше?", 1.72, 2], ["Әлде", 2.08, 2.32], ["өз", 2.37, 2.48], ["ойының?", 2.52, 3.12], ["Бұрын", 3.14, 3.36], ["бұл", 3.38, 3.52], ["үшін", 3.6, 3.76], ["бағдарламашы", 3.79, 4.4], ["болу", 4.44, 4.64], ["керек", 4.66, 4.88], ["еді.", 4.92, 5.2], ["Енді", 5.24, 5.44], ["Claude-қа", 5.48, 5.84], ["не", 5.89, 6], ["керек", 6.04, 6.24], ["екенін", 6.29, 6.64], ["қазақша", 6.69, 7.04], ["жаз", 7.08, 7.28], ["ол", 7.48, 7.6], ["саған", 7.64, 7.92], ["сайт,", 7.96, 8.32], ["қосымша,", 8.4, 8.88], ["ойын", 8.96, 9.2], ["жасап,", 9.24, 9.6], ["видеоға", 9.65, 10], ["сценарий", 10.04, 10.4], ["жазып", 10.48, 10.72], ["береді.", 10.76, 11.28], ["Код", 11.32, 11.44], ["білудің", 11.48, 11.8], ["қажеті", 11.84, 12.16], ["жоқ.", 12.2, 12.48], ["Идея", 12.56, 12.88], ["—", 12.88, 12.89], ["сенен,", 12.92, 13.36], ["қалғаны", 13.44, 13.76], ["—", 13.8, 13.84], ["Claude-тан.", 13.9, 14.48], ["Арнаға", 14.53, 14.85], ["жазыл,", 14.87, 15.28], ["бәрін", 15.32, 15.6], ["қадам-қадаммен", 15.68, 16.32], ["үйретеміз!", 16.35, 17.04]];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const eo=t=>1-Math.pow(1-cl(t),3);
+const back=t=>{t=cl(t);const s=1.70158;return 1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2)};
+const pr=(t,a,d)=>cl((t-a)/d);
+function T(s,X,Y,f,sz,col,al='center',a=1){x.save();x.globalAlpha*=a;x.font=`${sz}px ${f}`;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y);x.restore()}
+function pop(s,X,Y,f,sz,col,t0,t,al='center'){const p=eo(pr(t,t0,.4));if(p<=0)return;x.save();x.translate(0,(1-p)*50);T(s,X,Y,f,sz,col,al,p);x.restore()}
+function rr(X,Y,w,h,r,col){x.beginPath();x.roundRect(X,Y,w,h,r);if(col){x.fillStyle=col;x.fill()}}
+function spark(X,Y,R,rot,col,n=12){x.save();x.translate(X,Y);x.rotate(rot);x.fillStyle=col;for(let i=0;i<n;i++){x.rotate(Math.PI*2/n);const l=R*(i%2?.74:1);x.beginPath();x.moveTo(-R*.08,0);x.lineTo(0,-l);x.lineTo(R*.08,0);x.lineTo(0,R*.12);x.closePath();x.fill()}x.beginPath();x.arc(0,0,R*.17,0,7);x.fill();x.restore()}
+function bg(a,b){const g=x.createRadialGradient(W*.3,H*.3,50,W/2,H/2,W*.7);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H)}
+function scaleAt(X,Y,s,fn){x.save();x.translate(X,Y);x.scale(s,s);fn();x.restore()}
+// phone drawing, screen callback in local coords (w 300,h 600)
+function phone(X,Y,s,screen){scaleAt(X,Y,s,()=>{rr(-170,-330,340,660,50,'#2b2a27');x.strokeStyle='#45433f';x.lineWidth=6;x.stroke();rr(-150,-305,300,610,36,C);x.save();x.beginPath();x.roundRect(-150,-305,300,610,36);x.clip();screen&&screen();x.restore();rr(-40,-292,80,16,8,'#2b2a27')})}
+function laptop(X,Y,s){scaleAt(X,Y,s,()=>{rr(-300,-200,600,380,24,'#3a3936');rr(-275,-178,550,335,10,'#55534e');x.fillStyle='#4a4844';x.beginPath();x.moveTo(-360,185);x.lineTo(360,185);x.lineTo(330,215);x.lineTo(-330,215);x.closePath();x.fill()})}
+const SC=[[0,3.13,s1],[3.13,5.22,s2],[5.22,7.92,s3],[7.92,11.3,s4],[11.3,12.52,s5],[12.52,14.5,s6],[14.5,99,s7]];
+function s1(t,lt){bg('#2c2b28',D);
+ const q=[['Сайт?',0],['Қосымша?',1.28],['Ойын?',2.08]];
+ q.forEach((s,i)=>{const p=back(pr(lt,s[1],.4));if(p<=0)return;scaleAt(380+i*580,450,p,()=>{x.rotate((i-1)*.05);rr(-270,-130,540,260,60,i===1?O:G);T(s[0],0,4,'IX',80,i===1?D:C)})});}
+function s2(t,lt){bg('#1b1b1a','#0b0b0a');
+ rr(160,120,1600,700,30,'#1f2a2e');x.save();x.beginPath();x.roundRect(160,120,1600,700,30);x.clip();
+ const cols=['#7fb8d4','#e0a96d','#9fc58b','#c792ea','#8d897f'];
+ for(let i=0;i<22;i++){const y=160+i*30-((lt*80)%30);const ind=(i*7%4)*40;for(let k=0;k<4;k++){x.fillStyle=cols[(i+k)%5];x.globalAlpha=.7;x.fillRect(200+ind+k*170,y,60+((i*31+k*17)%110),14)}}x.restore();x.globalAlpha=1;
+ rr(330,380,1260,290,40,'rgba(11,11,10,.85)');pop('Бұрын — бағдарламашы',W/2,470,'IX',110,C,.1,lt);pop('керек еді',W/2,590,'IX',110,O,.5,lt);}
+function s3(t,lt){bg('#FBF6EE','#EADFCD');
+ pop('Claude-қа қазақша жаз',W/2,200,'IX',96,D,0,lt);
+ const msg='Маған кофеханаға сайт жасап берші';const n=Math.floor(msg.length*cl((lt-.5)/1.4));
+ rr(260,400,1400,170,85,'#fff');x.strokeStyle='#e2d8c8';x.lineWidth=3;x.stroke();
+ x.font='60px IM';x.fillStyle=D;x.textAlign='left';x.textBaseline='middle';const s=msg.slice(0,n);x.fillText(s,340,486);
+ if(Math.floor(lt*2.5)%2===0&&n<msg.length){x.fillStyle=O;x.fillRect(345+x.measureText(s).width,450,6,72)}
+ const p=back(pr(lt,2,.3));scaleAt(1570,485,p,()=>{x.beginPath();x.arc(0,0,58,0,7);x.fillStyle=O;x.fill();x.strokeStyle=C;x.lineWidth=12;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(0,25);x.lineTo(0,-25);x.moveTo(-20,-5);x.lineTo(0,-25);x.lineTo(20,-5);x.stroke()});
+ spark(W/2,740,70*eo(pr(lt,2.2,.4)),t*2,O);}
+function tile(X,Y,p,label,draw){if(p<=0)return;scaleAt(X,Y,p,()=>{rr(-200,-200,400,330,36,'#2b2a27');x.save();x.beginPath();x.roundRect(-180,-180,360,290,24);x.clip();draw();x.restore();T(label,0,190,'IX',56,C)})}
+function s4(t,lt){bg('#2c2b28',D);
+ const T0=7.92;
+ tile(300,400,back(pr(lt,7.96-T0,.4)),'Сайт',()=>{x.fillStyle=C;x.fillRect(-180,-180,360,290);x.fillStyle='#e2d8c8';x.fillRect(-180,-180,360,36);[-160,-140,-120].forEach((a,i)=>{x.fillStyle=['#e26b5b','#e0b04f','#6cbf6c'][i];x.beginPath();x.arc(a,-162,7,0,7);x.fill()});rr(-150,-120,300,100,14,O);T('КОФЕ',0,-70,'IX',40,D);rr(-150,0,140,80,12,'#d8cfc0');rr(10,0,140,80,12,'#d8cfc0')});
+ tile(740,400,back(pr(lt,8.4-T0,.4)),'Қосымша',()=>{x.fillStyle='#3a3936';x.fillRect(-180,-180,360,290);rr(-75,-170,150,270,24,C);for(let i=0;i<3;i++)rr(-55,-130+i*60,110,40,10,i===0?O:'#d8cfc0')});
+ tile(1180,400,back(pr(lt,8.96-T0,.4)),'Ойын',()=>{x.fillStyle='#1f2a2e';x.fillRect(-180,-180,360,290);
+   for(let i=0;i<6;i++){const k=Math.floor(lt*6)+i;x.fillStyle=i===5?O:'#9fc58b';x.fillRect(-150+((k*40)%300),-20,34,34)}
+   x.fillStyle='#e26b5b';x.beginPath();x.arc(100,-110,18,0,7);x.fill()});
+ tile(1620,400,back(pr(lt,9.65-T0,.4)),'Сценарий',()=>{const g=x.createLinearGradient(0,-180,0,110);g.addColorStop(0,'#E8896A');g.addColorStop(1,'#7a3a26');x.fillStyle=g;x.fillRect(-180,-180,360,290);x.beginPath();x.arc(0,-35,55,0,7);x.fillStyle=C;x.fill();x.fillStyle=O;x.beginPath();x.moveTo(-16,-62);x.lineTo(30,-35);x.lineTo(-16,-8);x.closePath();x.fill()});
+ pop('Бәрін Claude жасайды',W/2,800,'IX',84,O,1.9,lt);}
+function s5(t,lt){bg('#FBF6EE','#EADFCD');
+ const p=back(pr(lt,0,.4));scaleAt(W/2,400,p,()=>{T('</>',0,0,'IX',260,D);x.strokeStyle='#C0392B';x.lineWidth=28;x.lineCap='round';const q=eo(pr(lt,.3,.3));x.beginPath();x.moveTo(-260,-150);x.lineTo(-260+520*q,-150+300*q);x.stroke()});
+ pop('Код білу міндетті емес',W/2,760,'IX',96,D,.25,lt);}
+function s6(t,lt){bg('#2c2b28',D);
+ // bulb
+ const a=back(pr(lt,0,.4));scaleAt(560,420,a,()=>{const gl=x.createRadialGradient(0,-30,0,0,-30,220);gl.addColorStop(0,'rgba(242,200,90,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(-250,-280,500,500);
+  x.beginPath();x.arc(0,-40,120,Math.PI*.8,Math.PI*2.2);x.lineTo(50,110);x.lineTo(-50,110);x.closePath();x.fillStyle='#F2C85A';x.fill();rr(-55,120,110,26,10,'#8d897f');rr(-45,152,90,22,10,'#8d897f')});
+ const b=back(pr(lt,.9,.4));if(b>0)spark(1360,420,170*b,t,O);
+ pop('Идея — сенен',560,780,'IX',66,C,.1,lt);pop('қалғаны — Claude-тан',1360,780,'IX',66,O,.9,lt);}
+function s7(t,lt){bg('#E8896A','#B9563A');
+ for(let i=0;i<5;i++){const r=(lt*260+i*260)%1300;x.strokeStyle='rgba(245,240,232,'+(0.35*(1-r/1300))+')';x.lineWidth=6;x.beginPath();x.arc(W/2,320,r,0,7);x.stroke()}
+ spark(W/2,320,150*back(pr(lt,0,.5)),lt*.6,C);
+ const b=back(pr(lt,.2,.5));scaleAt(W/2,590,b,()=>{rr(-330,-80,660,160,80,D);T('Арнаға жазыл',0,4,'IX',76,C)});
+ const z=back(pr(lt,1,.5));if(z>0)scaleAt(W/2,790,z,()=>T('Қадам-қадаммен үйретеміз',0,0,'IX',90,D));}
+function captions(nt){let g=null;for(const gr of GROUPS){if(nt>=WORDS[gr[0]][1]-.05&&nt<=WORDS[gr[gr.length-1]][2]+.25)g=gr}if(!g)return;
+ x.font='58px IX';const parts=g.map(i=>WORDS[i][0].toUpperCase()),sp=x.measureText(' ').width,ws=parts.map(p=>x.measureText(p).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(parts.length-1);
+ let X=W/2-tot/2;const Y=H-80;rr(W/2-tot/2-34,Y-50,tot+68,100,28,'rgba(20,20,19,.75)');
+ g.forEach((wi,k)=>{const w=WORDS[wi];x.font='58px IX';x.textAlign='left';x.textBaseline='middle';x.fillStyle=(nt>=w[1]-.03&&nt<=w[2]+.05)?'#F2A07F':(nt>=w[1]?'#fff':'rgba(255,255,255,.55)');x.fillText(parts[k],X,Y);X+=ws[k]+sp})}
+const GROUPS=[];function build(){x.font='58px IX';const sp=x.measureText(' ').width;let g=[],w=0;WORDS.forEach((wd,i)=>{if(wd[0]==='—')return;const ww=x.measureText(wd[0].toUpperCase()).width;if(g.length&&w+sp+ww>1300){GROUPS.push(g);g=[];w=0}w=g.length?w+sp+ww:ww;g.push(i);if(g.length>=4||/[.,!?]$/.test(wd[0])){GROUPS.push(g);g=[];w=0}});if(g.length)GROUPS.push(g)}
+
+window.render=function(t){const nt=t-OFF;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;
+ let si=SC.findIndex(s=>nt<s[1]);if(si<0)si=SC.length-1;if(nt<0)si=0;const s=SC[si];
+ s[2](nt,si===0?t:nt-s[0]);
+ const since=nt-s[0];if(si>0&&since<.15){x.fillStyle='rgba(255,255,255,'+(0.45*(1-since/.15))+')';x.fillRect(0,0,W,H)}
+ captions(nt);if(t>DUR-.6){x.fillStyle='rgba(0,0,0,'+cl((t-(DUR-.6))/.6)+')';x.fillRect(0,0,W,H)}};
+window.DUR=DUR;
+window.ready=Promise.all(['IX','IB','IM'].map(f=>document.fonts.load(`40px ${f}`,'ӘәҒғҚқҢңӨөҰұҮүІі'))).then(()=>{build();render(0);return true});
+</script></body></html>
