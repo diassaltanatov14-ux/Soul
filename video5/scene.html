@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><style>
+@font-face{font-family:IX;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Black.otf)}
+@font-face{font-family:IB;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Bold.otf)}
+@font-face{font-family:IM;src:url(file:///usr/share/fonts/opentype/inter/Inter-Medium.otf)}
+body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="assets/code.js"></script>
+<script>
+const W=1920,H=1080,x=document.getElementById('c').getContext('2d');
+const OFF=0,DUR=21;
+const O='#D97757',C='#F5F0E8',D='#141413',G='#262624',GR='#8d897f';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const eo=t=>1-Math.pow(1-cl(t),3);
+const back=t=>{t=cl(t);const s=1.70158;return 1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2)};
+const pr=(t,a,d)=>cl((t-a)/d);
+function T(s,X,Y,f,sz,col,al='center',a=1){x.save();x.globalAlpha*=a;x.font=`${sz}px ${f}`;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y);x.restore()}
+function pop(s,X,Y,f,sz,col,t0,t,al='center'){const p=eo(pr(t,t0,.4));if(p<=0)return;x.save();x.translate(0,(1-p)*50);T(s,X,Y,f,sz,col,al,p);x.restore()}
+function rr(X,Y,w,h,r,col){x.beginPath();x.roundRect(X,Y,w,h,r);if(col){x.fillStyle=col;x.fill()}}
+function spark(X,Y,R,rot,col,n=12){x.save();x.translate(X,Y);x.rotate(rot);x.fillStyle=col;for(let i=0;i<n;i++){x.rotate(Math.PI*2/n);const l=R*(i%2?.74:1);x.beginPath();x.moveTo(-R*.08,0);x.lineTo(0,-l);x.lineTo(R*.08,0);x.lineTo(0,R*.12);x.closePath();x.fill()}x.beginPath();x.arc(0,0,R*.17,0,7);x.fill();x.restore()}
+function bg(a,b){const g=x.createRadialGradient(W*.3,H*.3,50,W/2,H/2,W*.7);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H)}
+function scaleAt(X,Y,s,fn){x.save();x.translate(X,Y);x.scale(s,s);fn();x.restore()}
+// phone drawing, screen callback in local coords (w 300,h 600)
+function phone(X,Y,s,screen){scaleAt(X,Y,s,()=>{rr(-170,-330,340,660,50,'#2b2a27');x.strokeStyle='#45433f';x.lineWidth=6;x.stroke();rr(-150,-305,300,610,36,C);x.save();x.beginPath();x.roundRect(-150,-305,300,610,36);x.clip();screen&&screen();x.restore();rr(-40,-292,80,16,8,'#2b2a27')})}
+function laptop(X,Y,s){scaleAt(X,Y,s,()=>{rr(-300,-200,600,380,24,'#3a3936');rr(-275,-178,550,335,10,'#55534e');x.fillStyle='#4a4844';x.beginPath();x.moveTo(-360,185);x.lineTo(360,185);x.lineTo(330,215);x.lineTo(-330,215);x.closePath();x.fill()})}
+
+const IMG=[],PL=[];function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src})}
+const pad=n=>String(n).padStart(2,'0');
+const PROMPT='Тағы ролик, Claude арқылы сайт приложение, ойын, видео бәрін жасауға болады, казакша 16:9';
+const SC=[[0,2.8,s1],[2.8,6.3,s2],[6.3,10,s3],[10,13.8,s4],[13.8,17.6,s5],[17.6,99,s6]];
+function head2(n,txt,lt,col){pop(n,120,120,'IX',64,O,0,lt,'left');pop(txt,230,120,'IX',64,col,.1,lt,'left')}
+function s1(t,lt){bg('#2c2b28',D);
+ pop('Бұл видеоларды',W/2,360,'IX',110,C,0,lt);pop('ешқайдан алған жоқпын',W/2,490,'IX',110,O,.4,lt);
+ const p=back(pr(lt,1.4,.35));if(p>0)scaleAt(W/2,740,p*(1+.3*(1-p)),()=>{x.rotate(-.06);x.strokeStyle=O;x.lineWidth=10;x.beginPath();x.roundRect(-330,-75,660,150,20);x.stroke();T('МІНЕ, ДӘЛЕЛІ',0,4,'IX',80,O)});}
+function s2(t,lt){bg('#FBF6EE','#EADFCD');head2('01','Claude-қа қазақша жаздым',lt,D);
+ const n=Math.floor(PROMPT.length*cl((lt-.4)/2.2));const s=PROMPT.slice(0,n);
+ rr(260,330,1400,300,50,D);x.font='54px IM';x.fillStyle=C;x.textAlign='left';x.textBaseline='middle';
+ const ws=s.split(' ');let line='',y=420;for(const w of ws){const tst=line?line+' '+w:w;if(x.measureText(tst).width>1260&&line){x.fillText(line,330,y);line=w;y+=75}else line=tst}x.fillText(line,330,y);
+ if(n<PROMPT.length&&Math.floor(lt*3)%2===0){x.fillStyle=O;x.fillRect(335+x.measureText(line).width,y-34,6,68)}
+ const q=back(pr(lt,2.8,.3));if(q>0)scaleAt(1590,700,q,()=>{x.beginPath();x.arc(0,0,58,0,7);x.fillStyle=O;x.fill();x.strokeStyle=C;x.lineWidth=12;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(0,25);x.lineTo(0,-25);x.moveTo(-20,-5);x.lineTo(0,-25);x.lineTo(20,-5);x.stroke()});
+ pop('нақты сұрауым ↑',W/2,880,'IB',48,GR,1,lt);}
+function s3(t,lt){bg('#1b1b1a','#0b0b0a');head2('02','Claude видеоның кодын жазды',lt,C);
+ rr(120,210,1680,800,24,'#1e1f22');rr(120,210,1680,52,24,'#2a2b2f');[160,190,220].forEach((a,i)=>{x.fillStyle=['#e26b5b','#e0b04f','#6cbf6c'][i];x.beginPath();x.arc(a,236,9,0,7);x.fill()});T('scene.html',W/2,237,'IM',26,'#9a9a9a');
+ x.save();x.beginPath();x.rect(120,270,1680,730);x.clip();
+ const shown=Math.floor(cl(lt/3.2)*CODE.length);const scroll=Math.max(0,shown-20)*34;
+ x.font='26px "DejaVu Sans Mono", monospace';x.textBaseline='middle';x.textAlign='left';
+ for(let i=0;i<shown;i++){const y=300+i*34-scroll;if(y<260||y>1010)continue;x.fillStyle='#5c5f66';x.fillText(String(i+1).padStart(3,' '),140,y);
+  const l=CODE[i];x.fillStyle=/^function/.test(l)?'#e0a96d':/^\s*(const|let)/.test(l)?'#c792ea':'#cfd3da';x.fillText(l,210,y)}
+ x.restore();}
+function s4(t,lt){bg('#2c2b28',D);head2('03','Кадр-кадрымен салды',lt,C);
+ const n=Math.floor(cl((lt-.2)/2.6)*24);
+ for(let i=0;i<24;i++){const X=150+(i%6)*275,Y=240+Math.floor(i/6)*165;rr(X,Y,250,140,10,'#3a3936');if(i<n){x.save();x.beginPath();x.roundRect(X,Y,250,140,10);x.clip();x.drawImage(IMG[i],X,Y,250,140);x.restore()}}
+ const c=Math.floor(cl((lt-.2)/2.6)*594);rr(1560-20,930,320,90,45,O);T(c+' кадр',1700,977,'IX',46,D);}
+function s5(t,lt){bg('#FBF6EE','#EADFCD');head2('04','Дайын ролик',lt,D);
+ const p=back(pr(lt,0,.4));scaleAt(W/2,560,p,()=>{rr(-520,-310,1040,620,30,'#2b2a27');const k=Math.min(PL.length-1,Math.floor(lt*15)%PL.length);x.drawImage(PL[k],-500,-290,1000,562);
+  rr(-500,284,1000,10,5,'rgba(255,255,255,.3)');rr(-500,284,1000*cl(lt/3.6),10,5,O)});}
+function s6(t,lt){bg('#E8896A','#B9563A');
+ for(let i=0;i<5;i++){const r=(lt*260+i*260)%1300;x.strokeStyle='rgba(245,240,232,'+(0.35*(1-r/1300))+')';x.lineWidth=6;x.beginPath();x.arc(W/2,300,r,0,7);x.stroke()}
+ spark(W/2,300,140*back(pr(lt,0,.5)),lt*.6,C);
+ pop('Бәрі нөлден жасалды',W/2,580,'IX',104,D,.2,lt);
+ const b=back(pr(lt,.9,.5));if(b>0)scaleAt(W/2,780,b,()=>{rr(-560,-80,1120,160,80,D);T('Қалай жасауды курста үйретеміз',0,4,'IX',58,C)});}
+window.render=function(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;let si=SC.findIndex(s=>t<s[1]);if(si<0)si=SC.length-1;const s=SC[si];s[2](t,t-s[0]);
+ const since=t-s[0];if(si>0&&since<.15){x.fillStyle='rgba(255,255,255,'+(0.45*(1-since/.15))+')';x.fillRect(0,0,W,H)}
+ if(t<.4){x.fillStyle='rgba(0,0,0,'+(1-t/.4)+')';x.fillRect(0,0,W,H)}
+ if(t>DUR-.6){x.fillStyle='rgba(0,0,0,'+cl((t-(DUR-.6))/.6)+')';x.fillRect(0,0,W,H)}};
+window.DUR=DUR;
+window.ready=Promise.all([...['IX','IB','IM'].map(f=>document.fonts.load(`40px ${f}`,'ӘәҒғҚқҢңӨөҰұҮүІі')),
+ ...Array.from({length:24},(_,i)=>load('assets/g_'+pad(i+1)+'.jpg').then(im=>IMG[i]=im)),
+ ...Array.from({length:54},(_,i)=>load('assets/p_'+pad(i+1)+'.jpg').then(im=>PL[i]=im))]).then(()=>{render(0);return true});
+</script></body></html>
