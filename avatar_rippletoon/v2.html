@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:IX;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Black.otf)}
+@font-face{font-family:IB;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Bold.otf)}
+@font-face{font-family:IL;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Medium.otf)}
+body{margin:0}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const CY='#3de0ff',VI='#8b5cff';
+function grad(x0,y0,x1,y1){const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,CY);g.addColorStop(1,VI);return g}
+function bg(W,H,cx,cy){x.fillStyle='#05050f';x.fillRect(0,0,W,H);const g=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.6);g.addColorStop(0,'rgba(90,60,220,.35)');g.addColorStop(.5,'rgba(30,20,90,.25)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // fine dots
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<W*H/9000;i++){x.fillStyle=`rgba(200,220,255,${rnd()*.25})`;x.fillRect(rnd()*W,rnd()*H,1.5,1.5)}}
+function rings(cx,cy,r0,step,n,sy=1,lw=6){for(let i=0;i<n;i++){const r=r0+i*step;x.save();x.globalAlpha=Math.max(.08,1-i*0.2);x.strokeStyle=grad(cx-r,cy,cx+r,cy);x.lineWidth=Math.max(1.5,lw-i*1.1);x.shadowColor=i<2?CY:'transparent';x.shadowBlur=i<2?25:0;x.beginPath();x.ellipse(cx,cy,r,r*sy,0,0,7);x.stroke();x.restore()}}
+function mono(cx,cy,size){x.save();x.font=`${size}px IX`;x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(61,224,255,.6)';x.shadowBlur=size*.12;x.fillStyle='#f4f6ff';x.fillText('R',cx,cy+size*.04);x.restore()}
+function dropOutline(cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);x.beginPath();x.moveTo(0,-260);x.bezierCurveTo(60,-170,190,-40,190,70);x.bezierCurveTo(190,180,105,250,0,250);x.bezierCurveTo(-105,250,-190,180,-190,70);x.bezierCurveTo(-190,-40,-60,-170,0,-260);x.closePath();
+ const g=x.createLinearGradient(0,-260,0,250);g.addColorStop(0,'rgba(61,224,255,.25)');g.addColorStop(1,'rgba(139,92,255,.05)');x.fillStyle=g;x.fill();x.lineWidth=14;x.strokeStyle=grad(-190,-260,190,250);x.shadowColor=CY;x.shadowBlur=30;x.stroke();x.restore()}
+window.draw=function(v){
+ if(v==='avatar_r'){c.width=c.height=1080;bg(1080,1080,540,540);rings(540,540,300,70,4,1,8);mono(540,540,420)}
+ if(v==='avatar_drop'){c.width=c.height=1080;bg(1080,1080,540,500);rings(540,780,150,85,5,.28,7);dropOutline(540,470,1.05);mono(540,520,250)}
+ if(v==='cover'){const W=2560,H=1440;c.width=W;c.height=H;bg(W,H,W/2,H/2);
+  x.save();x.globalAlpha=.3;rings(W/2,H/2+40,620,190,7,.22,4);x.restore();
+  // logo mark left of wordmark inside safe area (1546x423 centered)
+  const lx=853,ly=H/2;rings(lx,ly,110,40,3,1,5);mono(lx,ly,160);
+  x.save();x.font='124px IX';x.textAlign='left';x.textBaseline='middle';x.fillStyle='#f4f6ff';x.shadowColor='rgba(61,224,255,.45)';x.shadowBlur=30;
+  if(x.letterSpacing!==undefined)x.letterSpacing='6px';x.fillText('RIPPLE',lx+210,ly-28);const w=x.measureText('RIPPLE').width;x.fillStyle=grad(lx+210+w,0,lx+210+w+420,0);x.fillText('TOON',lx+210+w+10,ly-28);x.restore();
+  x.save();x.font='36px IL';x.textAlign='left';x.textBaseline='middle';x.fillStyle='rgba(220,228,255,.75)';if(x.letterSpacing!==undefined)x.letterSpacing='8px';x.fillText('АНИМАЦИЯ  ·  ИСТОРИИ  ·  ФАНТАЗИИ',lx+216,ly+70);x.restore()}
+};
+window.ready=Promise.all(['IX','IB','IL'].map(f=>document.fonts.load(`40px ${f}`,'АНИМЦЯСТОРФЗ')));
+</script></body></html>
