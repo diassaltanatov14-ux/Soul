@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><style>
+@font-face{font-family:IX;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Black.otf)}
+@font-face{font-family:IB;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Bold.otf)}
+@font-face{font-family:IM;src:url(file:///usr/share/fonts/opentype/inter/Inter-Medium.otf)}
+body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,x=document.getElementById('c').getContext('2d');
+const OFF=0,DUR=26;
+const O='#D97757',C='#F5F0E8',D='#141413',G='#262624',GR='#8d897f';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const eo=t=>1-Math.pow(1-cl(t),3);
+const back=t=>{t=cl(t);const s=1.70158;return 1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2)};
+const pr=(t,a,d)=>cl((t-a)/d);
+function T(s,X,Y,f,sz,col,al='center',a=1){x.save();x.globalAlpha*=a;x.font=`${sz}px ${f}`;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y);x.restore()}
+function pop(s,X,Y,f,sz,col,t0,t,al='center'){const p=eo(pr(t,t0,.4));if(p<=0)return;x.save();x.translate(0,(1-p)*50);T(s,X,Y,f,sz,col,al,p);x.restore()}
+function rr(X,Y,w,h,r,col){x.beginPath();x.roundRect(X,Y,w,h,r);if(col){x.fillStyle=col;x.fill()}}
+function spark(X,Y,R,rot,col,n=12){x.save();x.translate(X,Y);x.rotate(rot);x.fillStyle=col;for(let i=0;i<n;i++){x.rotate(Math.PI*2/n);const l=R*(i%2?.74:1);x.beginPath();x.moveTo(-R*.08,0);x.lineTo(0,-l);x.lineTo(R*.08,0);x.lineTo(0,R*.12);x.closePath();x.fill()}x.beginPath();x.arc(0,0,R*.17,0,7);x.fill();x.restore()}
+function bg(a,b){const g=x.createRadialGradient(W*.3,H*.3,50,W/2,H/2,W*.7);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H)}
+function scaleAt(X,Y,s,fn){x.save();x.translate(X,Y);x.scale(s,s);fn();x.restore()}
+// phone drawing, screen callback in local coords (w 300,h 600)
+function phone(X,Y,s,screen){scaleAt(X,Y,s,()=>{rr(-170,-330,340,660,50,'#2b2a27');x.strokeStyle='#45433f';x.lineWidth=6;x.stroke();rr(-150,-305,300,610,36,C);x.save();x.beginPath();x.roundRect(-150,-305,300,610,36);x.clip();screen&&screen();x.restore();rr(-40,-292,80,16,8,'#2b2a27')})}
+function laptop(X,Y,s){scaleAt(X,Y,s,()=>{rr(-300,-200,600,380,24,'#3a3936');rr(-275,-178,550,335,10,'#55534e');x.fillStyle='#4a4844';x.beginPath();x.moveTo(-360,185);x.lineTo(360,185);x.lineTo(330,215);x.lineTo(-330,215);x.closePath();x.fill()})}
+
+const SC=[[0,2.6,s1],[2.6,8,s2],[8,14,s3],[14,16.8,s4],[16.8,20,s5],[20,99,s6]];
+// spoken lines shown as subtitles [start,end,text]
+const SUB=[[2.8,4.9,'Claude-қа не керек екенін қазақша жаз'],[5.4,7.65,'Өз тіліңде жаз — ол сені түсінеді'],[8.3,12.1,'Сен тек идеяңды айтасың — Claude сценарий жазып, анимацияны өзі жасайды'],[14.3,16.3,'Идея — сенен, қалғаны — Claude-тан'],[17,19.65,'Тіпті осы видеоның анимациясын да Claude жасады!'],[20.3,22.9,'Біздің курста мұның бәрін қадам-қадаммен үйретеміз'],[23.3,25,'Болашақ — сенің қолыңда!']];
+function sub(t){const s=SUB.find(s=>t>=s[0]-.05&&t<=s[1]+.3);if(!s)return;x.font='50px IX';const ws=s[2].split(' ');const lines=[];let l='';for(const w of ws){const tt=l?l+' '+w:w;if(x.measureText(tt).width>900&&l){lines.push(l);l=w}else l=tt}lines.push(l);
+ const h=lines.length*66+40,Y=1750-h/2;rr(60,Y,960,h,30,'rgba(20,20,19,.78)');lines.forEach((ln,i)=>T(ln,W/2,Y+53+i*66,'IX',50,'#fff'))}
+function s1(t,lt){bg('#2c2b28',D);
+ const p=back(pr(lt,0,.5));scaleAt(W/2,620,p,()=>{rr(-220,-150,440,300,50,O);T('?',0,10,'IX',220,D)});
+ pop('Тақырыбыңды айт —',W/2,960,'IX',92,C,.3,lt);pop('видео дайын',W/2,1080,'IX',110,O,.7,lt);}
+const TOPIC='Кофеханама 20 секундтық жарнама ролик жасап берші';
+function s2(t,lt){bg('#FBF6EE','#EADFCD');
+ pop('01  Тақырыбыңды жаз',W/2,170,'IX',72,D,0,lt);
+ const n=Math.floor(TOPIC.length*cl((lt-.3)/2));const s=TOPIC.slice(0,n);
+ rr(140,330,840,260,50,D);x.font='52px IM';x.fillStyle=C;x.textAlign='left';x.textBaseline='middle';
+ const ws=s.split(' ');let line='',y=400;for(const w of ws){const tst=line?line+' '+w:w;if(x.measureText(tst).width>740&&line){x.fillText(line,190,y);line=w;y+=70}else line=tst}x.fillText(line,190,y);
+ const q=eo(pr(lt,2.9,.4));if(q>0){x.save();x.globalAlpha=q;x.translate(0,(1-q)*40);spark(150,780,46,t,O);rr(210,680,770,330,50,'#fff');x.strokeStyle='#e2d8c8';x.lineWidth=3;x.stroke();
+  const r='Әрине! Міне, сценарийі мен анимациясы:';const m=Math.floor(r.length*cl((lt-3.1)/1.2));x.font='50px IM';x.fillStyle=D;x.textAlign='left';
+  const w2=r.slice(0,m).split(' ');let l2='',y2=750;for(const w of w2){const tst=l2?l2+' '+w:w;if(x.measureText(tst).width>680&&l2){x.fillText(l2,260,y2);l2=w;y2+=66}else l2=tst}x.fillText(l2,260,y2);x.restore()}}
+function s3(t,lt){bg('#2c2b28',D);
+ pop('02  Claude сценарий жазады',W/2,170,'IX',64,C,0,lt);
+ rr(120,280,840,620,36,C);T('СЦЕНАРИЙ',180,340,'IX',44,O,'left');
+ const L=['1-кадр: бу шыққан кофе','2-кадр: «Таңың кофеден басталсын»','3-кадр: мәзір мен бағасы','4-кадр: «Бүгін кел!»'];
+ L.forEach((s,i)=>{const p=eo(pr(lt,.4+i*.5,.3));if(p<=0)return;x.globalAlpha=p;T(s,180,430+i*110,'IB',44,D,'left');x.globalAlpha=1});
+ pop('03  ...анимациясын жасайды',W/2,1000,'IX',64,C,2.6,lt);
+ // mini storyboard frames
+ for(let i=0;i<4;i++){const p=back(pr(lt,3+i*.35,.35));if(p<=0)continue;scaleAt(195+i*230,1250,p,()=>{rr(-100,-170,200,340,24,i%2?O:'#3a3936');
+  if(i===0){for(let k=0;k<3;k++){x.strokeStyle=C;x.lineWidth=6;x.beginPath();x.moveTo(-30+k*30,-40);x.bezierCurveTo(-50+k*30,-80,-10+k*30,-100,-30+k*30,-140);x.stroke()}rr(-60,-20,120,110,18,C)}
+  if(i===1){T('Таңың',0,-30,'IX',38,D);T('кофеден',0,20,'IX',38,C)}
+  if(i===2){for(let k=0;k<4;k++)rr(-70,-110+k*60,140,36,10,C)}
+  if(i===3){rr(-80,-35,160,70,35,D);T('Кел!',0,3,'IX',40,C)}})}}
+function s4(t,lt){bg('#2c2b28',D);
+ const a=back(pr(lt,0,.4));scaleAt(W/2,520,a,()=>{const gl=x.createRadialGradient(0,-30,0,0,-30,240);gl.addColorStop(0,'rgba(242,200,90,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(-260,-300,520,520);
+  x.beginPath();x.arc(0,-40,130,Math.PI*.8,Math.PI*2.2);x.lineTo(55,120);x.lineTo(-55,120);x.closePath();x.fillStyle='#F2C85A';x.fill();rr(-60,130,120,28,10,'#8d897f');rr(-50,165,100,24,10,'#8d897f')});
+ pop('Идея — сенен',W/2,900,'IX',96,C,.2,lt);
+ const b=back(pr(lt,1,.4));if(b>0)spark(W/2,1170,120*b,t,O);
+ pop('қалғаны — Claude-тан',W/2,1390,'IX',84,O,1.1,lt);}
+function s5(t,lt){bg('#2c2b28',D);
+ for(let i=0;i<6;i++){const s=Math.pow(.74,i)*(1+.04*Math.sin(lt*2));const w=880*s,h=w*16/9;x.strokeStyle=i%2?O:C;x.lineWidth=8*s;x.strokeRect(W/2-w/2,820-h/2,w,h)}
+ spark(W/2,820,50,lt,O);}
+function s6(t,lt){bg('#E8896A','#B9563A');
+ for(let i=0;i<5;i++){const r=(lt*260+i*260)%1300;x.strokeStyle='rgba(245,240,232,'+(0.35*(1-r/1300))+')';x.lineWidth=6;x.beginPath();x.arc(W/2,480,r,0,7);x.stroke()}
+ spark(W/2,480,150*back(pr(lt,0,.5)),lt*.6,C);
+ pop('Тақырыбыңды айт —',W/2,820,'IX',88,D,.2,lt);pop('қалғанын үйретемін',W/2,930,'IX',88,C,.4,lt);
+ const b=back(pr(lt,1,.5));if(b>0)scaleAt(W/2,1180,b,()=>{rr(-420,-110,840,220,60,D);T('Небәрі 5000 ₸',0,0,'IX',90,O)});}
+window.render=function(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;let si=SC.findIndex(s=>t<s[1]);if(si<0)si=SC.length-1;const s=SC[si];s[2](t,t-s[0]);
+ sub(t);const since=t-s[0];if(si>0&&since<.15){x.fillStyle='rgba(255,255,255,'+(0.45*(1-since/.15))+')';x.fillRect(0,0,W,H)}
+ if(t<.3){x.fillStyle='rgba(0,0,0,'+(1-t/.3)+')';x.fillRect(0,0,W,H)}
+ if(t>DUR-.6){x.fillStyle='rgba(0,0,0,'+cl((t-(DUR-.6))/.6)+')';x.fillRect(0,0,W,H)}};
+window.DUR=DUR;
+window.ready=Promise.all(['IX','IB','IM'].map(f=>document.fonts.load(`40px ${f}`,'ӘәҒғҚқҢңӨөҰұҮүІі₸'))).then(()=>{render(0);return true});
+</script></body></html>
