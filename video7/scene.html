@@ -7,7 +7,7 @@ body{margin:0;background:#000}</style></head><body>
 <canvas id="c" width="1080" height="1920"></canvas>
 <script>
 const W=1080,H=1920,x=document.getElementById('c').getContext('2d');
-const OFF=0,DUR=31;
+const OFF=0,DUR=35;
 const O='#D97757',C='#F5F0E8',D='#141413',G='#262624',GR='#8d897f';
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const eo=t=>1-Math.pow(1-cl(t),3);
@@ -25,12 +25,12 @@ function laptop(X,Y,s){scaleAt(X,Y,s,()=>{rr(-300,-200,600,380,24,'#3a3936');rr(
 
 function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src})}
 const V={};
-const SC=[[0,3.2,s1],[3.2,6,s2],[6,12.5,s3],[12.5,15.5,s4],[15.5,23.5,s5],[23.5,99,s6]];
+const SC=[[0,2.5,s1],[2.5,4.6,s2],[4.6,15,s3],[15,18,s4],[18,26,s5],[26,99,s6]];
 function wave(cx,cy,s,lt){scaleAt(cx,cy,s,()=>{x.rotate(Math.sin(lt*8)*.35);T('Hi',0,0,'IX',1,C)})}
 function s1(t,lt){bg('#2c2b28',D);
  const p=back(pr(lt,0,.5));scaleAt(W/2,620,p,()=>{x.beginPath();x.arc(0,0,190,0,7);x.fillStyle=O;x.fill();T('Н',0,10,'IX',200,D)});
  pop('Нурислам,',W/2,960,'IX',120,C,.3,lt);pop('сәлем!',W/2,1100,'IX',120,O,.6,lt);
- pop('Саған бір нәрсе көрсетейін',W/2,1300,'IB',56,GR,1.3,lt);}
+ pop('Саған бір нәрсе көрсетейін',W/2,1300,'IB',56,GR,1.1,lt);}
 function s2(t,lt){bg('#E8896A','#B9563A');
  spark(W/2,560,150*back(pr(lt,0,.5)),lt*.7,C);
  pop('Claude арқылы',W/2,900,'IX',100,D,.2,lt);pop('қандай видео',W/2,1020,'IX',100,C,.4,lt);pop('жасауға болады?',W/2,1140,'IX',100,C,.6,lt);}
@@ -56,8 +56,8 @@ function s6(t,lt){bg('#E8896A','#B9563A');
  for(let i=0;i<5;i++){const r=(lt*260+i*260)%1300;x.strokeStyle='rgba(245,240,232,'+(0.35*(1-r/1300))+')';x.lineWidth=6;x.beginPath();x.arc(W/2,480,r,0,7);x.stroke()}
  spark(W/2,480,150*back(pr(lt,0,.5)),lt*.6,C);
  pop('Бастау үшін',W/2,800,'IX',90,D,.2,lt);pop('телефон жеткілікті',W/2,910,'IX',82,C,.4,lt);
- const b=back(pr(lt,1.4,.5));if(b>0)scaleAt(W/2,1180,b,()=>{rr(-450,-140,900,280,70,D);T('Небәрі 5000 ₸-ге',0,-40,'IX',76,O);T('үйретемін',0,55,'IX',68,C)});
- pop('Нурислам, жаз маған!',W/2,1460,'IX',72,D,2.6,lt);}
+ const b=back(pr(lt,2.6,.5));if(b>0)scaleAt(W/2,1180,b,()=>{rr(-450,-140,900,280,70,D);T('Небәрі 5000 ₸-ге',0,-40,'IX',76,O);T('үйретемін',0,55,'IX',68,C)});
+ pop('Нурислам, жаз маған!',W/2,1460,'IX',72,D,5.4,lt);}
 window.render=function(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;let si=SC.findIndex(s=>t<s[1]);if(si<0)si=SC.length-1;const s=SC[si];s[2](t,t-s[0]);
  const since=t-s[0];if(si>0&&since<.15){x.fillStyle='rgba(255,255,255,'+(0.45*(1-since/.15))+')';x.fillRect(0,0,W,H)}
  if(t<.3){x.fillStyle='rgba(0,0,0,'+(1-t/.3)+')';x.fillRect(0,0,W,H)}

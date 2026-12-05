@@ -1,5 +1,5 @@
 import numpy as np, wave
-sr=44100; dur=31.0; n=int(sr*dur); t=np.arange(n)/sr
+sr=44100; dur=35.0; n=int(sr*dur); t=np.arange(n)/sr
 out=np.zeros(n)
 bpm=100; beat=60/bpm
 # chord progression (Am - F - C - G), each 2 bars
@@ -22,7 +22,7 @@ for i in range(int(dur/step)):
 # soft kick + hat from bar 2 (after hook)
 for i in range(int(dur/beat)):
     tb=i*beat
-    if tb<3.2 or tb>29.5: continue
+    if tb<2.5 or tb>33.5: continue
     s=int(tb*sr); L=int(0.25*sr); e=min(n,s+L); tt=np.arange(e-s)/sr
     out[s:e]+=0.22*np.exp(-tt*14)*np.sin(2*np.pi*(50+90*np.exp(-tt*30))*tt)
     hs=int((tb+beat/2)*sr); he=min(n,hs+int(0.05*sr))
