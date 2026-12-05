@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><style>
+@font-face{font-family:IX;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Black.otf)}
+@font-face{font-family:IB;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Bold.otf)}
+@font-face{font-family:IM;src:url(file:///usr/share/fonts/opentype/inter/Inter-Medium.otf)}
+body{margin:0;background:#000}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,x=document.getElementById('c').getContext('2d');
+const OFF=0,DUR=31;
+const O='#D97757',C='#F5F0E8',D='#141413',G='#262624',GR='#8d897f';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const eo=t=>1-Math.pow(1-cl(t),3);
+const back=t=>{t=cl(t);const s=1.70158;return 1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2)};
+const pr=(t,a,d)=>cl((t-a)/d);
+function T(s,X,Y,f,sz,col,al='center',a=1){x.save();x.globalAlpha*=a;x.font=`${sz}px ${f}`;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y);x.restore()}
+function pop(s,X,Y,f,sz,col,t0,t,al='center'){const p=eo(pr(t,t0,.4));if(p<=0)return;x.save();x.translate(0,(1-p)*50);T(s,X,Y,f,sz,col,al,p);x.restore()}
+function rr(X,Y,w,h,r,col){x.beginPath();x.roundRect(X,Y,w,h,r);if(col){x.fillStyle=col;x.fill()}}
+function spark(X,Y,R,rot,col,n=12){x.save();x.translate(X,Y);x.rotate(rot);x.fillStyle=col;for(let i=0;i<n;i++){x.rotate(Math.PI*2/n);const l=R*(i%2?.74:1);x.beginPath();x.moveTo(-R*.08,0);x.lineTo(0,-l);x.lineTo(R*.08,0);x.lineTo(0,R*.12);x.closePath();x.fill()}x.beginPath();x.arc(0,0,R*.17,0,7);x.fill();x.restore()}
+function bg(a,b){const g=x.createRadialGradient(W*.3,H*.3,50,W/2,H/2,W*.7);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H)}
+function scaleAt(X,Y,s,fn){x.save();x.translate(X,Y);x.scale(s,s);fn();x.restore()}
+// phone drawing, screen callback in local coords (w 300,h 600)
+function phone(X,Y,s,screen){scaleAt(X,Y,s,()=>{rr(-170,-330,340,660,50,'#2b2a27');x.strokeStyle='#45433f';x.lineWidth=6;x.stroke();rr(-150,-305,300,610,36,C);x.save();x.beginPath();x.roundRect(-150,-305,300,610,36);x.clip();screen&&screen();x.restore();rr(-40,-292,80,16,8,'#2b2a27')})}
+function laptop(X,Y,s){scaleAt(X,Y,s,()=>{rr(-300,-200,600,380,24,'#3a3936');rr(-275,-178,550,335,10,'#55534e');x.fillStyle='#4a4844';x.beginPath();x.moveTo(-360,185);x.lineTo(360,185);x.lineTo(330,215);x.lineTo(-330,215);x.closePath();x.fill()})}
+
+function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src})}
+const V={};
+const SC=[[0,3.2,s1],[3.2,6,s2],[6,12.5,s3],[12.5,15.5,s4],[15.5,23.5,s5],[23.5,99,s6]];
+function wave(cx,cy,s,lt){scaleAt(cx,cy,s,()=>{x.rotate(Math.sin(lt*8)*.35);T('Hi',0,0,'IX',1,C)})}
+function s1(t,lt){bg('#2c2b28',D);
+ const p=back(pr(lt,0,.5));scaleAt(W/2,620,p,()=>{x.beginPath();x.arc(0,0,190,0,7);x.fillStyle=O;x.fill();T('Н',0,10,'IX',200,D)});
+ pop('Нурислам,',W/2,960,'IX',120,C,.3,lt);pop('сәлем!',W/2,1100,'IX',120,O,.6,lt);
+ pop('Саған бір нәрсе көрсетейін',W/2,1300,'IB',56,GR,1.3,lt);}
+function s2(t,lt){bg('#E8896A','#B9563A');
+ spark(W/2,560,150*back(pr(lt,0,.5)),lt*.7,C);
+ pop('Claude арқылы',W/2,900,'IX',100,D,.2,lt);pop('қандай видео',W/2,1020,'IX',100,C,.4,lt);pop('жасауға болады?',W/2,1140,'IX',100,C,.6,lt);}
+function vcard(key,X,Y,w,h,lt,t0,label){const p=back(pr(lt,t0,.4));if(p<=0)return;scaleAt(X,Y,p,()=>{rr(-w/2-8,-h/2-8,w+16,h+16,22,'#3a3936');const k=Math.max(0,Math.floor((lt-t0)*8))%10;x.save();x.beginPath();x.roundRect(-w/2,-h/2,w,h,14);x.clip();x.drawImage(V[key][k],-w/2,-h/2,w,h);x.restore();rr(-w/2,h/2+16,w,62,31,O);T(label,0,h/2+48,'IX',34,D)})}
+function s3(t,lt){bg('#2c2b28',D);
+ pop('Мысалы, мына видеолар:',W/2,140,'IX',68,C,0,lt);
+ vcard('v1',W/2,560,290,515,lt,.3,'Жарнама ролик');
+ const g=[['v2','Түсіндірме'],['v3','Анимация'],['v4','Инфографика'],['v5','Процесс видео']];
+ g.forEach((s,i)=>vcard(s[0],290+(i%2)*500,1100+Math.floor(i/2)*390,440,248,lt,1+i*.5,s[1]));
+ pop('Бәрін Claude-пен жасадық',W/2,1830,'IX',56,O,3.4,lt);}
+function coin(X,Y,r,a){x.save();x.translate(X,Y);x.scale(Math.cos(a),1);x.beginPath();x.arc(0,0,r,0,7);x.fillStyle='#F2C85A';x.fill();x.lineWidth=r*.12;x.strokeStyle='#d9a93a';x.stroke();if(Math.cos(a)>.3)T('₸',0,r*.08,'IX',r*1.1,'#a5761c');x.restore()}
+function s4(t,lt){bg('#1d1c1a','#0b0b0a');
+ for(let i=0;i<9;i++){const y=((lt*500+i*260)%1700)-100;coin(120+i*105,y,46,lt*4+i)}
+ pop('Ал ең қызығы...',W/2,700,'IX',96,C,0,lt);
+ const b=back(pr(lt,1,.4));if(b>0)scaleAt(W/2,920,b,()=>{rr(-470,-110,940,220,60,O);T('Осымен ақша',0,-35,'IX',84,D);T('табуға болады',0,55,'IX',72,C)});}
+function s5(t,lt){bg('#FBF6EE','#EADFCD');
+ pop('Қалай?',W/2,190,'IX',120,D,0,lt);
+ const L=[['Бизнестерге','жарнама ролик жасап бересің'],['Блогерлерге','Reels пен Shorts жасайсың'],['Өз арнаңды','өсіріп, жарнамадан табасың'],['Басқаларға','осыны үйретесің']];
+ L.forEach((s,i)=>{const p=back(pr(lt,.6+i*1.4,.45));if(p<=0)return;const Y=420+i*330;
+  scaleAt(W/2,Y+130,p,()=>{rr(-470,-130,940,260,50,i===3?O:D);x.beginPath();x.arc(-370,0,62,0,7);x.fillStyle=i===3?D:O;x.fill();T(String(i+1),-370,4,'IX',70,i===3?O:D);
+   T(s[0],-270,-40,'IX',62,i===3?D:C,'left');T(s[1],-270,45,'IB',40,i===3?'#3b2a22':'#b9b5ab','left')})});}
+function s6(t,lt){bg('#E8896A','#B9563A');
+ for(let i=0;i<5;i++){const r=(lt*260+i*260)%1300;x.strokeStyle='rgba(245,240,232,'+(0.35*(1-r/1300))+')';x.lineWidth=6;x.beginPath();x.arc(W/2,480,r,0,7);x.stroke()}
+ spark(W/2,480,150*back(pr(lt,0,.5)),lt*.6,C);
+ pop('Бастау үшін',W/2,800,'IX',90,D,.2,lt);pop('телефон жеткілікті',W/2,910,'IX',82,C,.4,lt);
+ const b=back(pr(lt,1.4,.5));if(b>0)scaleAt(W/2,1180,b,()=>{rr(-450,-140,900,280,70,D);T('Небәрі 5000 ₸-ге',0,-40,'IX',76,O);T('үйретемін',0,55,'IX',68,C)});
+ pop('Нурислам, жаз маған!',W/2,1460,'IX',72,D,2.6,lt);}
+window.render=function(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;let si=SC.findIndex(s=>t<s[1]);if(si<0)si=SC.length-1;const s=SC[si];s[2](t,t-s[0]);
+ const since=t-s[0];if(si>0&&since<.15){x.fillStyle='rgba(255,255,255,'+(0.45*(1-since/.15))+')';x.fillRect(0,0,W,H)}
+ if(t<.3){x.fillStyle='rgba(0,0,0,'+(1-t/.3)+')';x.fillRect(0,0,W,H)}
+ if(t>DUR-.6){x.fillStyle='rgba(0,0,0,'+cl((t-(DUR-.6))/.6)+')';x.fillRect(0,0,W,H)}};
+window.DUR=DUR;
+window.ready=Promise.all([...['IX','IB','IM'].map(f=>document.fonts.load(`40px ${f}`,'ӘәҒғҚқҢңӨөҰұҮүІі₸')),
+ ...['v1','v2','v3','v4','v5'].flatMap(k=>{V[k]=[];return Array.from({length:10},(_,i)=>load(`assets/${k}_${i}.jpg`).then(im=>V[k][i]=im))})]).then(()=>{render(0);return true});
+</script></body></html>
